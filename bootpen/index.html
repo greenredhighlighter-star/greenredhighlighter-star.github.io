@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BootPen: Bootable USB Maker</title>
+<meta name="description" content="Make bootable USB drives from your Android phone: Linux, Windows and disk images. No root.">
+<meta name="theme-color" content="#edf2f0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE4IDE4IDcyIDcyIj48cmVjdCB4PSIxOCIgeT0iMTgiIHdpZHRoPSI3MiIgaGVpZ2h0PSI3MiIgcng9IjE2IiBmaWxsPSIjMGI0ZjRhIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNTQgNTQpIj48cGF0aCBmaWxsPSIjZjRmN2Y2IiBkPSJNNDYgMjVoMTZ2MTNINDZ6Ii8+PHBhdGggZmlsbD0iIzBiNGY0YSIgZD0iTTQ5LjUgMjloM3Y0aC0zek01NS41MDAgMjloM3Y0aC0zeiIvPjxwYXRoIGZpbGw9IiNmMmIyMzMiIGQ9Ik00MiA0MGgyNHYyNkw1NCA4NCA0MiA2NnoiLz48cGF0aCBmaWxsPSIjMGI0ZjRhIiBkPSJNNTIuNzUwIDU4aDIuNTAwdjE4TDU0IDc4bC0xLjI1MC0yeiIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iNTYuNTAwIiByPSIzLjUwMCIgZmlsbD0iIzBiNGY0YSIvPjwvZz48L3N2Zz4=">
+<style>
+:root { --ground: #edf2f0; --ink: #10201d; --soft: #43554f; --teal: #0b4f4a; --drive: #123532; --empty: #27504b; --amber: #f2b233; --mint: #4fd1a5; color-scheme: light; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html[lang="en"] .tr, html[lang="tr"] .en { display: none; }
+body { margin: 0; font: 1.0625rem/1.6 Roboto, "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--ground); overflow-x: hidden; }
+.wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+h1, h2, p, dl, dd { margin: 0; }
+h1, h2 { font-weight: 700; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 5.6vw, 4.1rem); max-width: 15em; }
+h2 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+.top { display: flex; align-items: center; gap: 12px; padding: 22px 0; font-weight: 700; font-size: 1.15rem; }
+.top img { width: 40px; height: 40px; }
+.top button { margin-left: auto; min-height: 44px; padding: 8px 4px; background: none; border: 0; color: var(--teal); font-size: 1rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.lead { margin-top: 20px; font-size: 1.2rem; max-width: 36em; color: var(--soft); }
+
+.drive { display: flex; align-items: center; margin: 40px 0 0 max(20px, calc(50% - 540px)); }
+.body { flex: 1; display: grid; grid-template-columns: repeat(21, 1fr); gap: 6px; padding: 26px; background: var(--drive); border-radius: 26px; }
+.body i { aspect-ratio: 1.15; border-radius: 4px; background: var(--empty); }
+.body i.w { background: var(--amber); }
+.body i.c { background: var(--mint); }
+.plug { width: max(64px, calc((100vw - 1080px) / 2 + 40px)); align-self: stretch; margin: 44px 0; background: #afbcb9; display: flex; flex-direction: column; justify-content: space-evenly; padding-left: 26px; }
+.plug b { width: 26px; height: 22px; background: #5f706d; }
+
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
+.act button { min-height: 54px; min-width: 190px; padding: 12px 30px; border: 0; border-radius: 27px; background: var(--teal); color: #fff; font-weight: 700; font-size: 1.08rem; }
+.act button:disabled { background: #c4d1cd; color: #3f514c; cursor: default; }
+.act p { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.small { margin-top: 14px; color: var(--soft); max-width: 44em; }
+
+.what { padding: 96px 0 88px; }
+.what dl { display: grid; grid-template-columns: 1fr 1fr; gap: 38px 64px; margin-top: 36px; }
+dt { font-size: 1.25rem; font-weight: 700; }
+dd { margin-top: 6px; color: var(--soft); }
+
+.keys { background: var(--teal); color: #fff; padding: 76px 0 80px; }
+.keys p { margin-top: 16px; max-width: 40em; color: #d5e8e4; }
+.keys table { width: 100%; margin-top: 32px; border-collapse: collapse; }
+.keys tbody { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 56px; }
+.keys tr { display: flex; justify-content: space-between; align-items: center; min-height: 58px; border-top: 1px solid #2c716b; }
+.keys th { font-weight: 600; text-align: left; }
+kbd { display: inline-block; min-width: 46px; padding: 3px 9px 5px; font: 700 1rem/1.4 inherit; font-family: inherit; text-align: center; color: var(--ink); background: var(--amber); border-radius: 6px; box-shadow: 0 3px 0 #a87611; }
+
+.need { padding: 80px 0; }
+.need ul { margin: 24px 0 0; padding-left: 1.2em; max-width: 44em; }
+.need li { margin-top: 10px; }
+.need li::marker { color: var(--teal); }
+.state { margin-top: 30px; font-weight: 600; }
+
+footer { background: var(--drive); color: #c4d6d2; padding: 40px 0 48px; font-size: .97rem; }
+footer a { color: #fff; display: inline-block; padding: 6px 0; margin-right: 26px; }
+footer p { margin-top: 14px; max-width: 60em; }
+footer :focus-visible, .keys :focus-visible { outline-color: var(--amber); }
+
+@media (max-width: 820px) {
+  .keys tbody { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .what { padding: 64px 0 60px; }
+  .keys, .need { padding: 56px 0; }
+}
+@media (max-width: 600px) {
+  .lead { font-size: 1.1rem; }
+  .drive { margin-top: 30px; }
+  .body { grid-template-columns: repeat(14, 1fr); gap: 4px; padding: 16px; border-radius: 20px; }
+  .body i { border-radius: 3px; }
+  .plug { width: 44px; padding-left: 14px; }
+  .plug b { width: 16px; height: 18px; }
+  .act button { width: 100%; }
+  .what dl, .keys tbody { grid-template-columns: minmax(0, 1fr); }
+  .what dl { gap: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE4IDE4IDcyIDcyIj48cmVjdCB4PSIxOCIgeT0iMTgiIHdpZHRoPSI3MiIgaGVpZ2h0PSI3MiIgcng9IjE2IiBmaWxsPSIjMGI0ZjRhIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNTQgNTQpIj48cGF0aCBmaWxsPSIjZjRmN2Y2IiBkPSJNNDYgMjVoMTZ2MTNINDZ6Ii8+PHBhdGggZmlsbD0iIzBiNGY0YSIgZD0iTTQ5LjUgMjloM3Y0aC0zek01NS41MDAgMjloM3Y0aC0zeiIvPjxwYXRoIGZpbGw9IiNmMmIyMzMiIGQ9Ik00MiA0MGgyNHYyNkw1NCA4NCA0MiA2NnoiLz48cGF0aCBmaWxsPSIjMGI0ZjRhIiBkPSJNNTIuNzUwIDU4aDIuNTAwdjE4TDU0IDc4bC0xLjI1MC0yeiIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iNTYuNTAwIiByPSIzLjUwMCIgZmlsbD0iIzBiNGY0YSIvPjwvZz48L3N2Zz4=" alt="">BootPen<button type="button" id="dil">Türkçe</button></div>
+</div>
+<main>
+<section>
+  <div class="wrap">
+    <h1><span class="en" lang="en">Make a bootable USB drive without a computer</span><span class="tr" lang="tr">Bilgisayar olmadan açılış belleği hazırla</span></h1>
+    <p class="lead"><span class="en" lang="en">Connect a USB drive to your Android phone, choose the file, write. No root and no account.</span><span class="tr" lang="tr">USB belleği Android telefonuna tak, dosyayı seç, yaz. Root da hesap da gerekmez.</span></p>
+  </div>
+  <div class="drive" aria-hidden="true"><div class="body" id="body"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="plug"><b></b><b></b></div></div>
+  <div class="wrap">
+    <div class="act"><button type="button" id="yaz"><span class="en" lang="en">Write to drive</span><span class="tr" lang="tr">Belleğe yaz</span></button><p id="durum" role="status"></p></div>
+    <p class="small"><span class="en" lang="en">A sped-up example: real writing takes minutes. Amber blocks are written, green ones have been read back and match. BootPen also spots drives with fake capacity before it writes.</span><span class="tr" lang="tr">Bu hızlandırılmış bir örnek, gerçek yazma dakikalar sürer. Sarı kutular yazıldı, yeşiller geri okundu ve aynı çıktı. BootPen kapasitesi sahte bellekleri de yazmadan önce yakalar.</span></p>
+  </div>
+</section>
+
+<section class="what">
+  <div class="wrap">
+    <h2><span class="en" lang="en">What you can do with it</span><span class="tr" lang="tr">Neler yapabilirsin?</span></h2>
+    <dl>
+      <div><dt><span class="en" lang="en">Linux and other systems</span><span class="tr" lang="tr">Linux ve başka sistemler</span></dt><dd><span class="en" lang="en">Writes ISO and IMG files. If the image is inside a ZIP, GZ or XZ file, you don't have to unpack it first.</span><span class="tr" lang="tr">ISO ve IMG dosyalarını yazar. İmaj ZIP, GZ veya XZ içindeyse önce açman gerekmez.</span></dd></div>
+      <div><dt><span class="en" lang="en">Windows 10 and 11</span><span class="tr" lang="tr">Windows 10 ve 11</span></dt><dd><span class="en" lang="en">Makes a setup drive. You can enter the user name in advance and skip the privacy questions.</span><span class="tr" lang="tr">Kurulum belleği hazırlar. Kullanıcı adını önceden girebilir, gizlilik sorularını atlayabilirsin.</span></dd></div>
+      <div><dt><span class="en" lang="en">Backup</span><span class="tr" lang="tr">Yedek</span></dt><dd><span class="en" lang="en">Saves the whole drive to your phone and puts it back when you need it.</span><span class="tr" lang="tr">Belleğin tamamını telefonuna kaydeder, gerektiğinde geri yükler.</span></dd></div>
+      <div><dt><span class="en" lang="en">Back to a normal drive</span><span class="tr" lang="tr">Yeniden normal bellek</span></dt><dd><span class="en" lang="en">When you are done, it empties the drive as FAT32, exFAT or NTFS, ready for your files.</span><span class="tr" lang="tr">İşin bitince belleği FAT32, exFAT veya NTFS olarak boşaltır; yine dosya koyabilirsin.</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="keys">
+  <div class="wrap">
+    <h2><span class="en" lang="en">Which key opens the boot menu?</span><span class="tr" lang="tr">Açılış menüsü hangi tuşla açılır?</span></h2>
+    <p><span class="en" lang="en">Plug the drive into the computer, turn it on and press the key repeatedly right away. Then choose the USB drive. Some models use a different key.</span><span class="tr" lang="tr">Belleği bilgisayara tak, bilgisayarı aç ve hemen bu tuşa art arda bas. Sonra listeden USB belleği seç. Bazı modellerde tuş farklı olabilir.</span></p>
+    <table>
+      <tbody>
+      <tr><th scope="row">Acer</th><td><kbd>F12</kbd></td></tr>
+      <tr><th scope="row">ASRock</th><td><kbd>F11</kbd></td></tr>
+      <tr><th scope="row">ASUS</th><td><kbd>Esc</kbd> <kbd>F8</kbd></td></tr>
+      <tr><th scope="row">Dell</th><td><kbd>F12</kbd></td></tr>
+      <tr><th scope="row">Fujitsu</th><td><kbd>F12</kbd></td></tr>
+      <tr><th scope="row">Gigabyte</th><td><kbd>F12</kbd></td></tr>
+      <tr><th scope="row">HP</th><td><kbd>Esc</kbd> <kbd>F9</kbd></td></tr>
+      <tr><th scope="row">Huawei</th><td><kbd>F12</kbd></td></tr>
+      <tr><th scope="row">Lenovo</th><td><kbd>F12</kbd></td></tr>
+      <tr><th scope="row">MSI</th><td><kbd>F11</kbd></td></tr>
+      <tr><th scope="row">Toshiba</th><td><kbd>F12</kbd></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="need">
+  <div class="wrap">
+    <h2><span class="en" lang="en">What you need</span><span class="tr" lang="tr">Ne gerekiyor?</span></h2>
+    <ul>
+      <li><span class="en" lang="en">A phone with Android 8 or newer that supports USB OTG</span><span class="tr" lang="tr">USB OTG destekleyen, Android 8 veya daha yeni bir telefon</span></li>
+      <li><span class="en" lang="en">An OTG adapter, or a USB drive with a USB-C plug</span><span class="tr" lang="tr">OTG adaptörü ya da USB-C uçlu bir bellek</span></li>
+      <li><span class="en" lang="en">A drive you can empty: writing erases everything on it</span><span class="tr" lang="tr">Boşaltabileceğin bir bellek: yazmak içindeki her şeyi siler</span></li>
+      <li><span class="en" lang="en">The system's file. Windows is not included; download it from Microsoft's website</span><span class="tr" lang="tr">Sistemin dosyası. Windows uygulamayla gelmez, Microsoft'un sitesinden indirilir</span></li>
+    </ul>
+    <p class="small"><span class="en" lang="en">BootPen is free and shows ads. It may ask you to watch a short video before it writes, but shows no ads while writing. A single payment removes the ads for good.</span><span class="tr" lang="tr">BootPen ücretsizdir ve reklam gösterir. Yazmadan önce kısa bir video izlemeni isteyebilir, yazarken reklam çıkmaz. Tek bir ödemeyle reklamlar kalıcı olarak kalkar.</span></p>
+    <!-- YAYINA ÇIKINCA: bu satırın yerine Google Play düğmesi (id=app.bootpen) -->
+    <p class="state"><span class="en" lang="en">BootPen is in closed testing on Google Play and is not open to everyone yet.</span><span class="tr" lang="tr">BootPen şu an Google Play'de kapalı testte, henüz herkese açık değil.</span></p>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="https://greenredhighlighter-star.github.io/ders-takip-privacy/bootpen.html"><span class="en" lang="en">Privacy policy</span><span class="tr" lang="tr">Gizlilik politikası</span></a>
+    <a href="mailto:greenredhighlighter@gmail.com">greenredhighlighter@gmail.com</a>
+    <p><span class="en" lang="en">Windows is a trademark of Microsoft. BootPen is not affiliated with Microsoft or the computer brands listed here.</span><span class="tr" lang="tr">Windows, Microsoft'un ticari markasıdır. BootPen'in Microsoft ile veya burada adı geçen bilgisayar markalarıyla bir bağlantısı yoktur.</span></p>
+    <p>© 2026 BootPen</p>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement, dil = document.getElementById("dil"), yaz = document.getElementById("yaz"), durum = document.getElementById("durum");
+  var kutu = document.querySelectorAll("#body i"), n = kutu.length, asama = "bos", yuzde = 0;
+  var metin = {
+    en: { bos: "Empty drive", w: "Writing, {}%", c: "Checking, {}%", bitti: "Drive ready. Every byte matches." },
+    tr: { bos: "Boş bellek", w: "Yazılıyor, %{}", c: "Kontrol ediliyor, %{}", bitti: "Bellek hazır. Her bayt aynı." }
+  };
+  function goster() { durum.textContent = metin[root.lang][asama].replace("{}", yuzde); }
+  function sec(d) { root.lang = d; dil.textContent = d === "tr" ? "English" : "Türkçe"; dil.lang = d === "tr" ? "en" : "tr"; goster(); }
+  dil.onclick = function () { sec(root.lang === "tr" ? "en" : "tr"); };
+  sec(location.hash === "#tr" || (location.hash !== "#en" && /^tr/i.test(navigator.language)) ? "tr" : "en");
+  yaz.onclick = function () {
+    var az = matchMedia("(prefers-reduced-motion: reduce)").matches, bas = Date.now(), sure = az ? 1 : 3200;
+    yaz.disabled = true; durum.setAttribute("aria-live", "off");
+    [].forEach.call(kutu, function (k) { k.className = ""; });
+    var t = setInterval(function () {
+      var g = (Date.now() - bas) / sure, ilk = g < 1, o = Math.min(ilk ? g : (g - 1) * 1.6, 1);
+      for (var i = 0; i < n; i++) kutu[i].className = ilk ? (i < o * n ? "w" : "") : (i < o * n ? "c" : "w");
+      asama = ilk ? "w" : "c"; yuzde = Math.floor(o * 100);
+      if (!ilk && o >= 1) { clearInterval(t); asama = "bitti"; yaz.disabled = false; durum.setAttribute("aria-live", "polite"); }
+      goster();
+    }, 40);
+  };
+})();
+</script>
+</body>
+</html>
